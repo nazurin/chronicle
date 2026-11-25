@@ -1,5 +1,5 @@
 body {
-	background: url('/img/bg/b100.jpg');
+	/*background: url('/img/bg/b100.jpg');*/
 }
 
 div.body {
@@ -605,8 +605,32 @@ div.hondana > div.dann > div.syoseki {
 	width: 10%;
 }
 
-@media only screen and (min-height: 625px) and (max-height: 630px) and (min-width: 885px) and (max-width: 890px) {
-	/* iPhone Duo 横に開いた状態専用ルール */
+div.kotosi > div.book {
+    max-height: 7em;
+}
+
+div.kotosi > div.tuki {
+    height: 7em;
+}
+
+div.kotosi > div.book {
+    /*flex-grow: 1;*/
+}
+
+div.kotosi > div.book > div {
+    height: 7em;
+	/*align-items: center;*/
+}
+
+div.kotosi > div.book > div.hyousiari > img {
+    height: 7em;
+}
+
+div.kotosi > div.book > div.hyousinasi {
+    width: 5em;
+}
+
+@media only screen and (min-width: 950px) and (max-width: 952px) and (min-height: 535px) and (max-height: 540px) {
 	div.commander {
 		flex-wrap: initial;
 	}
