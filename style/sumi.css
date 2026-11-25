@@ -3288,6 +3288,171 @@ div.hondana > div.dann > div.syoseki > div.hid > span {
 	font-size: 0.8em;
 }
 
+/* 統計ページ用 */
+div.midasi.bumon {
+	border: 2px ridge white;
+	padding: 0 0.25em;
+	font-weight: bold;
+}
+
+div.kotosi {
+    display: flex;
+    padding: 0.25em 0.25em 0.25em 1em;
+    flex-wrap: wrap;
+	background-color: brown;
+	border: 3px inset brown;
+}
+
+div.kotosi > div.book {
+    max-height: 8em;
+    display: inline-block;
+    padding: 0.25em 0;
+	flex-grow: 1;
+}
+
+div.kotosi > div.book:has(div.hyousiari) {
+    padding: 0.25em 0.125em;
+}
+
+div.kotosi > div.book:has(div.hyousinasi) {
+
+}
+
+div.kotosi > div.jyou_set {
+    padding: 0.25em;
+}
+
+div.kotosi > div.tuki {
+    writing-mode: vertical-rl;
+    padding: 0.25em 0;
+    height: 8em;
+    text-shadow: 1px 1px black, 1px 1px 3px white;
+	border: 1px black solid;
+}
+
+div.kotosi > div.tuki > span {
+    text-combine-upright: all;
+}
+
+div.kotosi > div.book > div {
+    display: flex;
+    flex-direction: column;
+    height: 8em;
+	align-items: center;
+}
+
+div.kotosi > div.book > div.hyousiari > img {
+    height: 8em;
+}
+
+div.kotosi > div.book > div.hyousinasi {
+	width: 5.65em;
+    padding: 0.25em;
+	margin: 0 0.25em;
+}
+
+div.kotosi > div.book.lang_tate > div.hyousinasi {
+	writing-mode: vertical-rl;
+	align-items: flex-start;
+}
+
+div.kotosi > div.book > div.hyousinasi > span {
+    font-size: 0.9em;
+}
+
+div.kotosi > div.book > div.hyousinasi > span.midasi {
+    font-weight: bold;
+}
+
+div.kotosi > div.book > div.hyousinasi > span.fukumidasi {
+    font-size: 0.7em;
+}
+
+div.bumon > div.chart > div.data > div[class^=kisetu],
+div.bumon > div.chart > div.tosi_mekuri {
+    display: flex;
+}
+
+div.bumon > div.chart > div.tosi_mekuri > div.tosi_midasi, 
+div.bumon > div.chart > div.data > div[class^=kisetu] > div.kisetu_midasi {
+    width: 2em;
+    text-align: center;
+}
+
+div.bumon > div.chart > div.data > div.kisetu_0 > div.kisetu_midasi {
+    color: #cef9f9;
+    text-shadow: purple 1px 1px 1px;
+}
+
+div.bumon > div.chart > div.data > div.kisetu_1 > div.kisetu_midasi {
+    color: #dff9ce;
+    text-shadow: #008020 1px 1px 1px;
+}
+
+div.bumon > div.chart > div.data > div.kisetu_2 > div.kisetu_midasi {
+    color: #f9e2ce;
+    text-shadow: #807e00 1px 1px 1px;
+}
+
+div.bumon > div.chart > div.data > div.kisetu_3 > div.kisetu_midasi {
+    color: #f9cece;
+    text-shadow: #800000 1px 1px 1px;
+}
+
+div.bumon > div.chart > div.tosi_mekuri > div[class^=tosi]:not(.tosi_midasi) {
+    width: 4em;
+    flex-grow: 1;
+    text-align: center;
+}
+
+div.bumon > div.chart > div.tosi_mekuri > div[class^=tosi]:not(.tosi_midasi) > div {
+    display: flex;
+}
+
+div.bumon > div.chart > div.tosi_mekuri > div[class^=tosi]:not(.tosi_midasi) > div > span {
+    flex-grow: 1;
+    font-size: 0.8em;
+    font-weight: bold;
+}
+
+div.bumon > div.chart > div.data > div[class^=kisetu] > div[class^=cour] {
+    background-color: hsl(0, 0%, 93%);
+}
+
+div.bumon > div.chart > div.data > div[class^=kisetu] > div[class^=cour]:nth-child(2n+1) {
+    background-color: hsl(0, 0%, 96%);
+}
+
+div.bumon > div.chart > div.data > div[class^=kisetu] > div[class^=cour] {
+    display: flex;
+    flex-grow: 1;
+    text-align: center;
+}
+
+div.bumon > div.chart > div.data > div[class^=kisetu] > div[class^=cour] > span {
+    display: flex;
+    flex-grow: 1;
+    justify-content: center;
+    flex-basis: 1em;
+    width: 1em;
+}
+
+span.tyuu {
+    color: hsla(116, 90%, 30%, 1);
+}
+
+span.otosi {
+    color: hsla(0, 100%, 30%, 1)
+}
+
+span.tumi {
+    color: hsla(39, 85%, 30%, 1);
+}
+
+span.owari {
+    color: hsla(197, 94%, 30%, 1)
+}
+
 .hantyuu_bungakukei_tate {
 	font-weight: bold;
 	background: conic-gradient( #FFECC0, #FDB7DE, #F9CBEF, #F4B5CD 48%, #E8F0AE 50%, #E1EEB7 50%, #F0C5E3 52%, #e6bbd7, #f0b3db, #E6E6E6);
