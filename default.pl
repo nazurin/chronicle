@@ -469,14 +469,14 @@ if(defined param('id') && param('id')){
 										if(defined $v->{hakkoubi} && $v->{hakkoubi}){
 										print "<div class='hakkoubi'>";
 											print "<span>${\(defined $v->{hakkoubi} && $v->{insatubi} && $v->{hakkoubi} eq $insatubi[0] || (defined $insatubi[1] && $insatubi[1] == 1) ? Kahifu::Template::dict('HONDANA_SYOHAN') : Kahifu::Template::dict('HONDANA_HAKKOUBI'))}</span>";
-											print "<span class='hakkoubi'>${\(date($v->{hakkoubi}, 1, 0, 0))}</span>";
+											print "<span class='hakkoubi'>${\(date($v->{hakkoubi}, (length($v->{hakkoubi}) != 8 ? 1 : 0), 0, 0))}</span>";
 										print "</div>";
 										}
 										if(defined $insatubi[1] && $insatubi[1] > 1){
 											print "<div class='insatubi'>";
 												(my $insatu_hidarigawa = Kahifu::Template::dict('HONDANA_INSATUBI_TOKUTEI')) =~ s/\?/$insatubi[1]/;
 												print "<span>${\(defined $insatubi[1] && $insatubi[1] ?  $insatu_hidarigawa : ${\(Kahifu::Template::dict('HONDANA_INSATUBI'))} )}</span>";
-												print "<span class='insatubi'>${\(date($insatubi[0], 1, 0, 0))}</span>";
+												print "<span class='insatubi'>${\(date($insatubi[0], (length($insatubi[0]) != 8 ? 1 : 0), 0, 0))}</span>";
 											print "</div>";
 										}
 										if(defined $v->{date} && $v->{date} ne ''){
