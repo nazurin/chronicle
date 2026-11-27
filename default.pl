@@ -444,8 +444,8 @@ if(defined param('id') && param('id')){
 						}
 						if( (defined $midasi_sougou_hajime && ($midasi_sougou_hajime ne $midasi_sougou[0] || $i == $hondana_rows)) || $i == 1 && $hondana_rows == 1){
 							# printする際
-							print "<div class='item' style='${\( defined $v->{color} ? \"color: hsl($v->{color});\" : (defined $v->{haikei} ? '' : (((Kahifu::Infra::sitei_rand($v->{sakka}, 100)/100)**2)*100 > 55 ? 'color: black;' : 'color: white;') ) )}${\(defined $v->{haikei} ? \"background-color: hsl($v->{haikei});\" : \"background-color: hsl(${\(Kahifu::Infra::sitei_rand($v->{sakka}, 360))}, ${\(((Kahifu::Infra::sitei_rand($v->{sakka}, 100)/100)**2)*100)}%, ${\(((Kahifu::Infra::sitei_rand($v->{sakka}, 100)/100)**2)*100)}%);\")}'>";
-								print "<div class='kami lang_${\( ($v->{item} =~ /[\p{Han}\p{Hiragana}\p{Katakana}]/ || $v->{sakka} =~ /(?![＝訳著編])[\p{Han}\p{Hiragana}\p{Katakana}]/) && defined $v->{img} && $v->{img} ? 'tate' : 'yoko')}'>";
+							print "<div class='item lang_${\( ($v->{item} =~ /[\p{Han}\p{Hiragana}\p{Katakana}]/ || $v->{sakka} =~ /(?![＝訳著編])[\p{Han}\p{Hiragana}\p{Katakana}]/) && defined $v->{img} && $v->{img} ? 'tate' : 'yoko')}' style='${\( defined $v->{color} ? \"color: hsl($v->{color});\" : (defined $v->{haikei} ? '' : (((Kahifu::Infra::sitei_rand($v->{sakka}, 100)/100)**2)*100 > 55 ? 'color: black;' : 'color: white;') ) )}${\(defined $v->{haikei} ? \"background-color: hsl($v->{haikei});\" : \"background-color: hsl(${\(Kahifu::Infra::sitei_rand($v->{sakka}, 360))}, ${\(((Kahifu::Infra::sitei_rand($v->{sakka}, 100)/100)**2)*100)}%, ${\(((Kahifu::Infra::sitei_rand($v->{sakka}, 100)/100)**2)*100)}%);\")}'>";
+								print "<div class='kami'>";
 									print "<div class='jyouhou'>";
 										print "<div class='item'><span>";
 										print "${\( sub { if(ref(@midasi_sougou) eq 'ARRAY' && defined $midasi_sougou[1] && substr($midasi_sougou[1], 0, 1) =~ /[0-9]|[０-９]/){ return $midasi_sougou[0]; } elsif(ref($sougougyou->{item}) ne 'ARRAY'){ return $sougougyou->{item}; } else { print $sougougyou->{item}[$_]++ foreach @{$sougougyou->{item}}; return; } }->() )}";

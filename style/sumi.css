@@ -2281,20 +2281,20 @@ div.sakuhinbako > div.migi > div.baitai > div.item > div.kami {
 	width: 100%;
 }
 
-div.sakuhinbako > div.migi > div.baitai > div.item > div.kami.lang_yoko {
+div.sakuhinbako > div.migi > div.baitai > div.item.lang_yoko > div.kami {
 	flex-direction: column;
 }
 
-div.sakuhinbako > div.migi > div.baitai > div.item > div.kami.lang_tate {
+div.sakuhinbako > div.migi > div.baitai > div.item.lang_tate > div.kami {
 	writing-mode: vertical-rl;
 	flex-direction: column;
 }
 
-div.sakuhinbako > div.migi > div.baitai > div.item > div.kami.lang_tate > div.mitame {
+div.sakuhinbako > div.migi > div.baitai > div.item.lang_tate > div.kami > div.mitame {
 	flex-shrink: 1;
 }
 
-div.sakuhinbako > div.migi > div.baitai > div.item > div.kami.lang_tate > div.mitame.extend {
+div.sakuhinbako > div.migi > div.baitai > div.item.lang_tate > div.kami > div.mitame.extend {
 	/*
 	display: flex;
 	flex-wrap: wrap;
@@ -2308,29 +2308,29 @@ div.sakuhinbako > div.migi > div.baitai > div.item > div.kami.lang_tate > div.mi
 	justify-content: space-evenly;
 }
 
-div.sakuhinbako > div.migi > div.baitai > div.item > div.kami.lang_tate > div.mitame.extend_2 {
+div.sakuhinbako > div.migi > div.baitai > div.item.lang_tate > div.kami > div.mitame.extend_2 {
 	grid-template-columns: repeat(2, 5em);
 }
 
-div.sakuhinbako > div.migi > div.baitai > div.item > div.kami.lang_tate > div.mitame.extend_3 {
+div.sakuhinbako > div.migi > div.baitai > div.item.lang_tate > div.kami > div.mitame.extend_3 {
 	grid-template-columns: repeat(3, 3em);
 }
 
-div.sakuhinbako > div.migi > div.baitai > div.item > div.kami.lang_tate > div.mitame.extend_4 {
+div.sakuhinbako > div.migi > div.baitai > div.item.lang_tate > div.kami > div.mitame.extend_4 {
 	grid-template-columns: repeat(4, 2.5em);
 }
 
-div.sakuhinbako > div.migi > div.baitai > div.item > div.kami.lang_yoko > div.mitame > img {
+div.sakuhinbako > div.migi > div.baitai > div.item.lang_yoko > div.kami > div.mitame > img {
 	max-width: 10em;
 	width: 100%;
 }
 
-div.sakuhinbako > div.migi > div.baitai > div.item > div.kami.lang_tate > div.mitame > img {
+div.sakuhinbako > div.migi > div.baitai > div.item.lang_tate > div.kami > div.mitame > img {
 	max-width: 10em;
 	width: 100%;
 }
 
-div.sakuhinbako > div.migi > div.baitai > div.item > div.kami.lang_tate > div.mitame.extend > img {
+div.sakuhinbako > div.migi > div.baitai > div.item.lang_tate > div.kami > div.mitame.extend > img {
 	margin: 0.25em;
 }
 

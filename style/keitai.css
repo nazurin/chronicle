@@ -419,7 +419,7 @@ div.sakuhinbako > div.migi > div.baitai {
 	max-width: initial;
 }
 
-div.sakuhinbako > div.migi > div.baitai > div.item:has(div.kami.lang_tate) {
+div.sakuhinbako > div.migi > div.baitai > div.item.lang_tate {
 	display: flex;
 	flex-direction: row-reverse;
 }
@@ -429,11 +429,11 @@ div.sakuhinbako > div.migi > div.baitai > div.item > div.kami > div.mitame {
 	flex-grow: 1;
 }
 
-div.sakuhinbako > div.migi > div.baitai > div.item:has(div.kami.lang_tate) > div.simo > div.date > div {
+div.sakuhinbako > div.migi > div.baitai > div.item.lang_tate > div.simo > div.date > div {
 	flex-wrap: wrap;
 }
 
-div.sakuhinbako > div.migi > div.baitai > div.item:has(div.kami.lang_tate) > div.simo > div.date > div > span:last-child {
+div.sakuhinbako > div.migi > div.baitai > div.item.lang_tate > div.simo > div.date > div > span:last-child {
 	flex-shrink: 0;
 }
 
@@ -630,7 +630,16 @@ div.kotosi > div.book > div.hyousinasi {
     width: 5em;
 }
 
+@media only screen and (min-height: 815px) and (max-height: 820px) and (min-width: 665px) and (max-width: 670px) {
+	/* 縦に開いた　*/
+	div.sakuhinbako > div.migi > div.baitai > div.item.lang_yoko {
+		display: flex;
+		flex-direction: row;
+	}
+}
+
 @media only screen and (min-width: 950px) and (max-width: 952px) and (min-height: 535px) and (max-height: 540px) {
+	/* 横に開いた　*/
 	div.commander {
 		flex-wrap: initial;
 	}
@@ -654,5 +663,10 @@ div.kotosi > div.book > div.hyousinasi {
 
 	div.commander > div.hidari > div.hamarimono {
 		width: initial;
+	}
+
+	div.sakuhinbako > div.migi > div.baitai > div.item.lang_yoko {
+		display: flex;
+		flex-direction: row;
 	}
 }
