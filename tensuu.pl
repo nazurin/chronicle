@@ -28,11 +28,12 @@ if(request_method eq 'POST' && Kahifu::Template::tenmei()){
 	my $id = defined param('reference') && param('reference') ? decode_utf8(param('reference')) : "";	
 	my $jiten = time();
 	my $reference = param('reference');
-	my $info_sitami_query = "select id, hantyuu, part, josuu, jyoukyou, hajimari, owari, kakusu, point, mal_id, al_id, mal_pt, al_pt, bl_pt from sakuhin where id = ?";
+	my $info_sitami_query = "select id, hantyuu, part, josuu, jyoukyou, hajimari, owari, kakusu, point, hantei, mal_id, al_id, mal_pt, al_pt, bl_pt from sakuhin where id = ?";
 	my $info_sitami_syutoku = $dbh->prepare($info_sitami_query);
 	$info_sitami_syutoku->execute($reference);
 	my $info_sitami = $info_sitami_syutoku->fetchall_hashref('id');
 	my $tensuu_kojin = $info_sitami->{param('reference')}{point};
+	my $tensuu_kojin_hantei= $info_sitami->{param('reference')}{hantei};
 	my $tensuu_mal_pt = $info_sitami->{param('reference')}{mal_pt};
 	my $tensuu_al_pt = $info_sitami->{param('reference')}{al_pt};
 	my $tensuu_bl_pt = $info_sitami->{param('reference')}{bl_pt};
@@ -54,6 +55,7 @@ if(request_method eq 'POST' && Kahifu::Template::tenmei()){
 	my $kakusu = defined $info_sitami->{param('reference')}{kakusu} && $info_sitami->{param('reference')}{kakusu} == 1 ? \1 : \0;
 
 	my $param_tensuu_kojin = param('tensuu_kojin') ne '' ? decode_utf8(param('tensuu_kojin')) : undef;
+	my $param_tensuu_kojin_hantei = param('tensuu_kojin_hantei') ne '' ? decode_utf8(param('tensuu_kojin_hantei')) : undef;
 	my @param_tensuu_mal_pt_turu = split /:/, param('tensuu_mal_pt');
 	my $param_tensuu_mal_pt = defined $param_tensuu_mal_pt_turu[0] && $param_tensuu_mal_pt_turu[0] ne '' ? decode_utf8($param_tensuu_mal_pt_turu[0]) : undef;
 	my @param_tensuu_al_pt_turu = split /:/, param('tensuu_al_pt');
@@ -63,8 +65,8 @@ if(request_method eq 'POST' && Kahifu::Template::tenmei()){
 	my $param_tensuu_bl_pt = param('tensuu_bl_pt') ne '' ? decode_utf8(param('tensuu_bl_pt')) : undef;
 
 	my (@sitazi_bind, $tensuu_sitazi);
-	$tensuu_sitazi = "point = ?, mal_pt = ?, al_pt = ?, bl_pt = ?";
-	push @sitazi_bind, ($param_tensuu_kojin, $param_tensuu_mal_pt, $param_tensuu_al_pt, $param_tensuu_bl_pt);
+	$tensuu_sitazi = "point = ?, hantei = ?, mal_pt = ?, al_pt = ?, bl_pt = ?";
+	push @sitazi_bind, ($param_tensuu_kojin, $param_tensuu_kojin_hantei, $param_tensuu_mal_pt, $param_tensuu_al_pt, $param_tensuu_bl_pt);
 
 	my $sakuhin_kousin_query = "update `sakuhin` set ${tensuu_sitazi} where `id` = ?";
 	my $sakuhin_kousin = $dbh->prepare($sakuhin_kousin_query);

@@ -38,6 +38,7 @@ if (request_method eq 'POST'){
 	my $param_narabi = param('narabi');
 	my $param_jun = param('jun');
 	my $param_seido = param('jikansei');
+	my $param_override = param('override');
 	my $cookie_siborikomi_hantyuu = Kahifu::Infra::cookie_seisei('hyouka_siborikomi_hantyuu', $param_siborikomi_hantyuu);
 	print "Set-Cookie: $cookie_siborikomi_hantyuu\n" if defined param('page_siborikomi_hantyuu');
 	my $cookie_siborikomi_jyoukyou = Kahifu::Infra::cookie_seisei('hyouka_siborikomi_jyoukyou', $param_page_siborikomi_jyoukyou);
@@ -48,6 +49,8 @@ if (request_method eq 'POST'){
 	print "Set-Cookie: $cookie_jun\n" if defined param('jun');
 	my $cookie_jikanseido = Kahifu::Infra::cookie_seisei('jikansei', $param_seido);
 	print "Set-Cookie: $cookie_jikanseido\n" if defined param('jikansei');
+	my $cookie_override = Kahifu::Infra::cookie_seisei('override', $param_override);
+	print "Set-Cookie: $cookie_override\n" if defined param('override');
 	my $query=new CGI;
 	
 	delete($url_get{narabikae_kettei});
@@ -56,6 +59,7 @@ if (request_method eq 'POST'){
 	delete($url_get{narabi});
 	delete($url_get{jun});
 	delete($url_get{jikansei});
+	delete($url_get{override});
 	
 	if(defined param('paginate')){
 		my $cookie_paginate_colle = Kahifu::Infra::cookie_seisei('hyouka_paginate', 1);
@@ -143,6 +147,7 @@ our $siborikomi_hantyuu = (defined $cookie{hyouka_siborikomi_hantyuu}) ? $cookie
 our $siborikomi_jyoukyou = (defined $cookie{hyouka_siborikomi_jyoukyou}) ? $cookie{hyouka_siborikomi_jyoukyou}->value : $config->{siborikomi_jyoukyou};
 our $paginate = (defined $cookie{hyouka_paginate}) ? $cookie{hyouka_paginate}->value : $config->{paginate};
 our $sanjyuujikan_seido = (defined $cookie{jikansei}) ? $cookie{jikansei}->value : $config->{sanjyuujikan_seido}; # 0 = 24h, 1 = 30h #あとは条件をもっと厳しくする
+our $override = (defined $cookie{override}) ? $cookie{override}->value : $config->{override}; # 0 = 24h, 1 = 30h #あとは条件をもっと厳しくする
 our $page = (defined param('page') && param('page') != 1 && $ninsyou) ? param('page') : 1;
 our $page_offset = ($page != 1) ? 20 * (param('page')-1) : 0;
 our $ongaku_page_offset = ($page != 1) ? 100 * (param('page')-1) : 0;
@@ -280,10 +285,11 @@ if(defined param('id') && param('id')){
 			print "<div data-kakejiku='kutikomi' class='kakejiku'><span>${\(Kahifu::Template::dict('KUTIKOMI_KAKEJIKU'))}<span class='sinsyuku'>＋</span></span></div>" if Kahifu::Template::tenmei;
 			print "<form method='post' id='sakunai_kutikomi' action='sakunai.pl'><input type='hidden' name='reference' value='${passthrough_id}'><div data-kakejiku='kutikomi'><div class='syurui'><input type='radio' id='kutikomi_syurui1' name='syurui' value='1' checked='checked'><label for='kutikomi_syurui1'><span>${\(Kahifu::Template::dict('KUTIKOMI_TYPE_1'))}</span></label><input type='radio' id='kutikomi_syurui2' name='syurui' value='2'><label for='kutikomi_syurui2'><span>${\(Kahifu::Template::dict('KUTIKOMI_TYPE_2'))}</span></label><input type='radio' id='kutikomi_syurui3' name='syurui' value='3'><label for='kutikomi_syurui3'><span>${\(Kahifu::Template::dict('KUTIKOMI_TYPE_3'))}</span></label><input type='radio' id='kutikomi_syurui4' name='syurui' value='4'><label for='kutikomi_syurui4'><span>${\(Kahifu::Template::dict('KUTIKOMI_TYPE_4'))}</span></label><input type='radio' id='kutikomi_syurui5' name='syurui' value='5'><label for='kutikomi_syurui5'><span>${\(Kahifu::Template::dict('KUTIKOMI_TYPE_5'))}</span></label><input type='radio' id='kutikomi_syurui7' name='syurui' value='7'><label for='kutikomi_syurui7'><span>${\(Kahifu::Template::dict('KUTIKOMI_TYPE_7'))}</span></label><input type='radio' id='kutikomi_syurui6' name='syurui' value='6'><label for='kutikomi_syurui6'><span>${\(Kahifu::Template::dict('KUTIKOMI_TYPE_6'))}</span></label></div><textarea name='kutikomi' form='sakunai_kutikomi'></textarea><input name='kutikomi_sousin' type='submit' value='${\(Kahifu::Template::dict('SOUSIN'))}'></div></form>";
 			print "<div data-kakejiku='ten' class='kakejiku'><span>${\(Kahifu::Template::dict('TENSUU'))}<span class='sinsyuku'>${\(Kahifu::Template::dict('SINSYUKU_PLUS'))}</span></span></div>" if Kahifu::Template::tenmei;
-			print "<form method='post' id='sakunai_tennsuu' action='tensuu.pl'><input type='hidden' name='reference' value='${passthrough_id}'><div data-kakejiku='ten'><!--div class='radio_box'><input type='radio' id='hard0' name='hard_kousin' value='0' checked='checked'><label for='hard0'>${\(Kahifu::Template::dict('TENSUU_HARD_KOUSIN_0'))}<span></span></label><input type='radio' id='hard1' name='hard_kousin' value='1'><label for='hard1'>${\(Kahifu::Template::dict('TENSUU_HARD_KOUSIN_1'))}<span></span></label></div--><input name='tensuu_kojin' placeholder='私式→", $sakuhin_info->{$passthrough_id}{point}//'', "' value='", $sakuhin_info->{$passthrough_id}{point}//'', "'><input name='tensuu_mal_pt' placeholder='ﾏｲｱﾆ→", $sakuhin_info->{$passthrough_id}{mal_pt}//'', "／10' value='", $sakuhin_info->{$passthrough_id}{mal_pt}//'', "'><input name='tensuu_al_pt' placeholder='ｱﾆﾘｽﾄ→", $sakuhin_info->{$passthrough_id}{al_pt}//'', "／100' value='", $sakuhin_info->{$passthrough_id}{al_pt}//'', "'><input name='tensuu_bl_pt' placeholder='ﾌﾞｸﾛｸﾞ→", $sakuhin_info->{$passthrough_id}{bl_pt}//'', "／10' value='", $sakuhin_info->{$passthrough_id}{bl_pt}//'', "'><input name='tensuu_sousin' type='submit' value='${\(Kahifu::Template::dict('SOUSIN'))}'></div></form>";
+			print "<form method='post' id='sakunai_tennsuu' action='tensuu.pl'><input type='hidden' name='reference' value='${passthrough_id}'><div data-kakejiku='ten'><!--div class='radio_box'><input type='radio' id='hard0' name='hard_kousin' value='0' checked='checked'><label for='hard0'>${\(Kahifu::Template::dict('TENSUU_HARD_KOUSIN_0'))}<span></span></label><input type='radio' id='hard1' name='hard_kousin' value='1'><label for='hard1'>${\(Kahifu::Template::dict('TENSUU_HARD_KOUSIN_1'))}<span></span></label></div--><input name='tensuu_kojin' placeholder='私式→", $sakuhin_info->{$passthrough_id}{point}//'', "' value='", $sakuhin_info->{$passthrough_id}{point}//'', "'><input name='tensuu_kojin_hantei' placeholder='私式判定→", $sakuhin_info->{$passthrough_id}{hantei}//'', "' value='", $sakuhin_info->{$passthrough_id}{hantei}//'', "'><input name='tensuu_mal_pt' placeholder='ﾏｲｱﾆ→", $sakuhin_info->{$passthrough_id}{mal_pt}//'', "／10' value='", $sakuhin_info->{$passthrough_id}{mal_pt}//'', "'><input name='tensuu_al_pt' placeholder='ｱﾆﾘｽﾄ→", $sakuhin_info->{$passthrough_id}{al_pt}//'', "／100' value='", $sakuhin_info->{$passthrough_id}{al_pt}//'', "'><input name='tensuu_bl_pt' placeholder='ﾌﾞｸﾛｸﾞ→", $sakuhin_info->{$passthrough_id}{bl_pt}//'', "／10' value='", $sakuhin_info->{$passthrough_id}{bl_pt}//'', "'><input name='tensuu_sousin' type='submit' value='${\(Kahifu::Template::dict('SOUSIN'))}'></div></form>";
 		print "</div>";
 		print "<div class='migi'>";
 			print "<div class='tensuu'>", ten_henkan($sakuhin_info->{$passthrough_id}{point}), "</div>" if defined $sakuhin_info->{$passthrough_id}{point};
+			print "<div class='hantei${\(defined $sakuhin_info->{$passthrough_id}{hantei} ? ' grade_' . $sakuhin_info->{$passthrough_id}{hantei} : '' )}'>", (defined $sakuhin_info->{$passthrough_id}{hantei} && defined Kahifu::Template::dict('SAKUHIN_HANTEI_' . uc($sakuhin_info->{$passthrough_id}{hantei})) ? Kahifu::Template::dict('SAKUHIN_HANTEI_' . uc($sakuhin_info->{$passthrough_id}{hantei})) : '判定未実装'), "</div>" if defined $sakuhin_info->{$passthrough_id}{hantei};
 			my $collection_query = "select * from collection where midasi_seisiki in ($colle_placeholders)";
 			my $collection_syutoku = $dbh->prepare($collection_query);
 			$collection_syutoku->execute(@sakuhin_colle);
@@ -589,7 +595,7 @@ my ($kensaku, $kensaku_sitazi, $gyaku_kensaku_sitazi, $hantyuu_sibori_sitazi, $h
 $gyaku_kensaku_sitazi = defined param('yoteiran') && param('yoteiran') == 1 ? "" : "(`yotei` <> 1 or `yotei` is null) and ";
 if (defined param('kensaku') && param('kensaku')){
 	$kensaku = "${\(decode_utf8(param('kensaku')))}";
-	$kensaku_sitazi = "and (`midasi` like ? or `fukumidasi` like ? or `sakka` like ? or `betumei` like ? or `fukubetumei` like ? or `sakkabetumei` like ? or `isbn` like ? or `isbn13` like ?)";
+	$kensaku_sitazi = "and (`midasi` like ? or `fukumidasi` like ? or `sakka` like ? or `betumei` like ? or `fukubetumei` like ? or `sakkabetumei` like ? or `colle` like replace(?, '\%colle:', '%') or `isbn13` like replace(?, '\%isbn:', '%'))";
 	$gyaku_kensaku_sitazi = "";
 	push @sitazi_bind, ("%${kensaku}%", "%${kensaku}%", "%${kensaku}%", "%${kensaku}%", "%${kensaku}%", "%${kensaku}%", "%${kensaku}%", "%${kensaku}%");
 	push @sitazi_bind_2, ("%${kensaku}%", "%${kensaku}%", "%${kensaku}%", "%${kensaku}%", "%${kensaku}%", "%${kensaku}%", "%${kensaku}%", "%${kensaku}%") if $page == 1;	
@@ -1010,6 +1016,12 @@ sub navi {
 				print "<div class='kensakubako'>";
 					print "<input type='text' name='kensaku' placeholder='${\(Kahifu::Template::dict('KENSAKU_PLACEHOLDER'))}' value='${\( sub { return $kensaku if defined ${kensaku} }->() )}'>";
 				print "</div>";
+				if(defined param('directory') && param('directory') eq 'hantei'){
+					print "<div class='yuusen'>";
+						print "<input name='override' id='override0' type='radio' value='0'${\( sub { return \" checked='checked'\" if !defined $override || $override==0 }->() )}><label for='override0'>${\(Kahifu::Template::dict('SIBORIKOMI_OVERRIDE_0'))}</label>";
+						print "<input name='override' id='override1' type='radio' value='1'${\( sub { return \" checked='checked'\" if defined $override && $override==1 }->() )}><label for='override1'>${\(Kahifu::Template::dict('SIBORIKOMI_OVERRIDE_1'))}</label>";
+					print "</div>";
+				}
 			print "</div>";
 			print "<div class='botanbako'>";
 				print "<input type='submit' value='${\(Kahifu::Template::dict('KETTEI'))}' name='narabikae_kettei'>";
@@ -1715,6 +1727,29 @@ if($paginate == 1){
 			\$('.hoka.active').add('#kouho_' + \$(this).attr('data-cour')).toggleClass('active');
 		});
 		</script>";
+	} elsif(defined param('directory') && param('directory') eq 'hantei') {
+		my $jun_tuuka_gyaku = defined $jun_tuuka && $jun_tuuka eq 'desc' ? 'asc' : $jun_tuuka;
+		my $meirei = "select id, midasi, fukumidasi, sakka, betumei, fukubetumei, sakkabetumei, colle, hantyuu, point, hantei from sakuhin where hantei is not null and hantei <> '' ${kensaku_sitazi} ${hantyuu_sibori_sitazi} ${jyoukyou_sibori_sitazi} order by ${\($override != 1 ? \"field(`hantei`, 'k', 's', 'r', 'y', 'a', 'b', 'd', 'f') ${jun_tuuka_gyaku}, ${narabi_tuuka} ${jun_tuuka}\" : \"${narabi_tuuka} ${jun_tuuka}, field(`hantei`, 'k', 's', 'r', 'y', 'a', 'b', 'd', 'f') ${jun_tuuka_gyaku}\")}, point ${jun_tuuka}";
+		my $colleran = $dbh->prepare($meirei);
+		$colleran->execute(@sitazi_bind);
+		print "<div class='hantei_box lang_${Kahifu::Junbi::lang}'>";
+		while(my $v = $colleran->fetchrow_hashref){
+			print "<div class='koumoku type_$v->{hantyuu}'>";
+				print "<div class='sakuhinmei'>";
+					print "<p id='$v->{id}' class='midasi $v->{id}' data-kansou='$v->{id}'>";
+					my $tekisetu_reference = midasi_tekisetuka($v->{midasi}, $v->{betumei}, $v->{colle}, $sitei_gengo);
+					print midasi_settei($tekisetu_reference, 0, 0, $kensaku);
+					print "</p>";
+					print "<p class='fuku_midasi $v->{id}'>" . title_settei(midasi_tekisetuka($v->{fukumidasi}, $v->{fukubetumei}, $v->{colle}, $sitei_gengo)) . "</p>" if $v->{fukumidasi} ne '';
+					print "<span class='sakka'>" . sakka_settei(midasi_tekisetuka($v->{sakka}, $v->{sakkabetumei}, $v->{colle}, $sitei_gengo), $kensaku) . "</span>" if defined $v->{sakka};
+				print "</div>";
+				print "<div class='hantei'>";
+					print "<div class='grade hannyou grade_$v->{hantei}'>${\(Kahifu::Template::dict('SAKUHIN_HANTEI_' . uc($v->{hantei})) )}</div>";
+					print "<div class='score'>$v->{point}</div>" if defined $v->{point} && $v->{point} ne '';
+				print "</div>";
+			print "</div>";
+		}		
+		print "</div>";
 	} else {
 		#　一覧コレクション外 （Collection listing）	
 		#my $meirei = "select id, midasi, hyouji, turu, color from collection";
@@ -1725,8 +1760,10 @@ if($paginate == 1){
 		print "<div class='collection_box'>";
 		print "<div class='koumoku'><div class='midasi'><span><a href='${\(url_get_irekae(\%url_get, 'directory', 'isbn', 'collection'))}'>${\(Kahifu::Template::dict('ISBN_COLLECTION_HEADING'))}</a></span></div></div>";
 		print "<div class='koumoku'><div class='midasi'><span class='dendou'><a href='${\(url_get_irekae(\%url_get, 'directory', 'dendou', 'collection'))}'>${\(Kahifu::Template::dict('DENDOU_COLLECTION_HEADING'))}</a></span></div></div>";
+		print "<div class='koumoku'><div class='midasi'><span class='hantei'><a href='${\(url_get_irekae(\%url_get, 'directory', 'hantei', 'collection'))}'>${\(Kahifu::Template::dict('HANTEI_COLLECTION_HEADING'))}</a></span></div></div>";
 		my $colle_waku;
 		push @$colle_waku, ["isbn", "isbn"];
+		push @$colle_waku, ["favorite", "favorite"];
 		push @$colle_waku, ["favorite", "favorite"];
 		while(my $v = $colleran->fetchrow_hashref){
 			push @$colle_waku, [$v->{tag}, $v->{tag} . $v->{sort1}];
