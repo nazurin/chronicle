@@ -405,17 +405,16 @@ div.sakuhinbako {
 	display: block;
 }
 
+div.sakuhinbako > div.hidari {
+	padding: 0 0.25em;
+}
+
 div.sakuhinbako > div.migi {
 	margin-top: 0.5em;
 	padding: 0 0.25em;
 }
 
-div.sakuhinbako > div.migi > div.tensuu,
-div.sakuhinbako > div.migi > div.colle,
-div.sakuhinbako > div.migi > div.kansyourirekisyo,
-div.sakuhinbako > div.migi > div.isbn,
-div.sakuhinbako > div.migi > div.ndc,
-div.sakuhinbako > div.migi > div.baitai {
+div.sakuhinbako > div.migi > div {
 	max-width: initial;
 }
 
