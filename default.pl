@@ -1738,7 +1738,9 @@ if($paginate == 1){
 				print "<div class='sakuhinmei'>";
 					print "<p id='$v->{id}' class='midasi $v->{id}' data-kansou='$v->{id}'>";
 					my $tekisetu_reference = midasi_tekisetuka($v->{midasi}, $v->{betumei}, $v->{colle}, $sitei_gengo);
+					print "<a href='${\(url_get_tuke(\%url_get, 'id', $v->{id}))}'>";
 					print midasi_settei($tekisetu_reference, 0, 0, $kensaku);
+					print "</a>";
 					print "</p>";
 					print "<p class='fuku_midasi $v->{id}'>" . title_settei(midasi_tekisetuka($v->{fukumidasi}, $v->{fukubetumei}, $v->{colle}, $sitei_gengo)) . "</p>" if $v->{fukumidasi} ne '';
 					print "<span class='sakka'>" . sakka_settei(midasi_tekisetuka($v->{sakka}, $v->{sakkabetumei}, $v->{colle}, $sitei_gengo), $kensaku) . "</span>" if defined $v->{sakka};
