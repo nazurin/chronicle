@@ -1735,8 +1735,10 @@ if($paginate == 1){
 		my $meirei = "select id, midasi, fukumidasi, sakka, betumei, fukubetumei, sakkabetumei, colle, hantyuu, point, hantei from sakuhin where hantei is not null and hantei <> '' ${kensaku_sitazi} ${hantyuu_sibori_sitazi} ${jyoukyou_sibori_sitazi} order by ${\($override != 1 ? \"field(`hantei`, 'k', 's', 'r', 'y', 'a', 'b', 'd', 'f') ${jun_tuuka_gyaku}, ${narabi_tuuka} ${jun_tuuka}\" : \"${narabi_tuuka} ${jun_tuuka}, field(`hantei`, 'k', 's', 'r', 'y', 'a', 'b', 'd', 'f') ${jun_tuuka_gyaku}\")}, point ${jun_tuuka}";
 		my $colleran = $dbh->prepare($meirei);
 		$colleran->execute(@sitazi_bind);
+		my $hantei_itirann;
 		print "<div class='hantei_box lang_${Kahifu::Junbi::lang}'>";
 		while(my $v = $colleran->fetchrow_hashref){
+			$hantei_itirann->{$v->{hantei}} = defined $hantei_itirann->{$v->{hantei}} ? $hantei_itirann->{$v->{hantei}} + 1 : 1;
 			print "<div class='koumoku type_$v->{hantyuu}'>";
 				print "<div class='sakuhinmei'>";
 					print "<p id='$v->{id}' class='midasi $v->{id}' data-kansou='$v->{id}'>";
@@ -1753,7 +1755,12 @@ if($paginate == 1){
 					print "<div class='score'>$v->{point}</div>" if defined $v->{point} && $v->{point} ne '';
 				print "</div>";
 			print "</div>";
-		}		
+		}
+		print "<div class='colle youyaku'>";
+			while(my($k, $v) = each %{$hantei_itirann}) {
+				print "<div class='hantei'><span class='hannyou ura grade_$k'><span>${\(Kahifu::Template::dict('SAKUHIN_HANTEI_' . uc($k)) )}</span><span>${v}</span></span></div>";
+			}
+		print "</div>";		
 		print "</div>";
 	} else {
 		#　一覧コレクション外 （Collection listing）	

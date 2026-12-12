@@ -1172,12 +1172,18 @@ div.colle.koumoku > div.sakuhinmei.bikou_3 {
 div.colle.youyaku {
 	display: flex;
 	background-color: black;
+	flex-wrap: wrap;
+	flex-wrap: balance;
 }
 
 div.colle.youyaku > div {
 	padding: 0px 0.25em;
 	border: none;
 	text-shadow: none;
+}
+
+div.colle.youyaku > div > span > span {
+	margin-left: 0.25em;
 }
 
 div.collection_box div.koumoku:nth-child(2n) {
@@ -2263,6 +2269,42 @@ div.sakuhinbako > div.migi > div.hantei.grade_f,
 .hannyou.grade_f {
 	background-color: hsl(0, 100%, 88%);
 	color: hsl(0, 0%, 30%);
+}
+
+.hannyou.ura {
+	background-color: inherit;
+}
+
+.hannyou.ura.grade_k {
+	color: hsl(50, 80%, 88%);
+}
+
+.hannyou.ura.grade_s {
+	color: hsl(50, 0%, 94%);
+}
+
+.hannyou.ura.grade_r {
+	color: hsl(90, 100%, 88%);
+}
+
+.hannyou.ura.grade_y {
+	color: hsl(120, 100%, 88%);
+}
+
+.hannyou.ura.grade_a {
+	color: hsl(300, 100%, 88%);
+}
+
+.hannyou.ura.grade_b {
+	color: hsl(210, 100%, 88%);
+}
+
+.hannyou.ura.grade_d {
+	color: hsl(0, 100%, 88%);
+}
+
+.hannyou.ura.grade_f {
+	color: hsl(0, 50%, 88%);
 }
 
 div.sakuhinbako > div.migi > div.colle > div {
