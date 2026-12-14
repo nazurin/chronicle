@@ -15,6 +15,7 @@ use open qw( :std :encoding(utf8) );
 use utf8;
 use Encode qw( decode_utf8 );
 use POSIX;
+use Scalar::Util qw(looks_like_number);
 use Digest::SHA qw( sha256 );
 
 use Kahifu::Junbi;
@@ -481,8 +482,8 @@ if(defined param('id') && param('id')){
 										if(defined $insatubi[1] && $insatubi[1] > 1){
 											print "<div class='insatubi'>";
 												(my $insatu_hidarigawa = Kahifu::Template::dict('HONDANA_INSATUBI_TOKUTEI')) =~ s/\?/$insatubi[1]/;
-												print "<span>${\(defined $insatubi[1] && $insatubi[1] ?  $insatu_hidarigawa : ${\(Kahifu::Template::dict('HONDANA_INSATUBI'))} )}</span>";
-												print "<span class='insatubi'>${\(date($insatubi[0], (length($insatubi[0]) != 8 ? 1 : 0), 0, 0))}</span>";
+												print "<span>${\(defined $insatubi[1] && looks_like_number($insatubi[1]) ? $insatu_hidarigawa : (defined $insatubi[1] && defined Kahifu::Template::dict('INSATU_' . uc($insatubi[1])) ? Kahifu::Template::dict('INSATU_' . uc($insatubi[1])) : Kahifu::Template::dict('HONDANA_INSATUBI') ) )}</span>";
+												print "<span class='insatubi'>${\(defined $insatubi[0] && $insatubi[0] ne '' ? date($insatubi[0], (length($insatubi[0]) != 8 ? 1 : 0), 0, 0) : Kahifu::Template::dict('FUMEI') )}</span>";
 											print "</div>";
 										}
 										if(defined $v->{date} && $v->{date} ne ''){
@@ -966,7 +967,7 @@ sub navi {
 			print "<div class='jikanseido type_$sanjyuujikan_seido'>";
 				print "<form method='post'>";
 				print "<img src='https://kahifu.net/node/img/prim/mokkoubara.png'>";
-				print "<span>${\( defined $sanjyuujikan_seido && $sanjyuujikan_seido == 1 ? Kahifu::Infra::fuji('三十時間制') : Kahifu::Infra::fuji('二十四時間制') )}</span>";
+				print "<span>${\( defined $sanjyuujikan_seido && $sanjyuujikan_seido == 1 ? Kahifu::Infra::fuji(Kahifu::Template::dict('JIKANSEI_30'), 0) : Kahifu::Infra::fuji(Kahifu::Template::dict('JIKANSEI_24'), 0) )}</span>";
 				print "<input type='submit' name='jikansei' value='${\(defined $sanjyuujikan_seido && $sanjyuujikan_seido == 1 ? 0 : 1 )}'>";
 				print "</form>";
 			print "</div>";
