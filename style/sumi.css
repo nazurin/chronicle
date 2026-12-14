@@ -841,6 +841,11 @@ div.koumoku > div.kansou_kousin {
 	margin: 0px 4em 0px 1em;
 }
 
+div.koumoku > div.kansou_kousin > form[id^=hajime] {
+	text-align: right;
+	margin-bottom: 0.5em;
+}
+
 div.koumoku > div.kansou_kousin > form > span.index {
 	font-weight: bold;
 	margin-bottom: 0.5em;

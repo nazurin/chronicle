@@ -1286,6 +1286,12 @@ if($paginate == 1){
 				print "</div>";
 				# 作品編集箱（kansou_kousin）を初期化
 				print "<div id='kk_$v->{id}' class='kansou_kousin'>";
+					if(defined $v->{yotei} && $v->{yotei} == 1){
+						print "<form id='hajime_$v->{id}' method='post' action='hajime.pl'>";
+							print "<input type='hidden' name='reference' value='$v->{id}'>";
+							print "<input type='submit' name='sousin_hajime' value='${\(Kahifu::Template::dict('KOUMOKU_HAJIME'))}'>";
+						print "</form>";
+					}
 					print "<form id='jisyo_$v->{id}' method='post' action='jisyokousin.pl'>";
 						print "<span class='index'>$v->{id}</span>";
 						print "<input type='hidden' name='reference' value='$v->{id}'>";
