@@ -78,7 +78,7 @@ div.form.tau > form > div > div.hidari > div.dainigyou > div.memo {
 	width: 100%;
 }
 
-div.koumoku {
+div.podium > div.koumoku {
 	padding: 0.125em 1em 0.25em 0.5em;
 }
 
@@ -194,12 +194,19 @@ div.koumoku > div.kansou_kousin > form > div.betumei > div > div.betumei_block >
 	width: initial;
 }
 
-div.collection_box > div.koumoku {
+div.koumoku {
+	padding: 0.125em 1em 0.25em 0.5em;
+}
+
+div.collection_container div.koumoku {
 	padding: 0.0625em 0.5em;
 }
 
 div.collection_box > div.koumoku > div.midasi {
 	width: 85%;
+	overflow: hidden;
+	white-space: nowrap;
+	max-width: 20em;
 }
 
 div.collection_box > div.koumoku > div.count {
