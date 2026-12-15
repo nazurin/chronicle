@@ -6,6 +6,10 @@ div.body {
 	margin-bottom: 1em;
 }
 
+div.collection_container * {
+	line-height: 1.2;
+}
+
 div.colle.youyaku {
 	/*padding-bottom: 1em;*/
 }
