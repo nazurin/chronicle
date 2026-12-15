@@ -210,7 +210,6 @@ div.collection_box > div.koumoku > div.midasi {
 	width: 85%;
 	overflow: hidden;
 	white-space: nowrap;
-	max-width: 20em;
 }
 
 div.collection_box > div.koumoku > div.count {
@@ -645,6 +644,10 @@ div.kotosi > div.book > div.hyousinasi {
 	div.sakuhinbako > div.migi > div.baitai > div.item.lang_yoko {
 		display: flex;
 		flex-direction: row;
+	}
+
+	div.collection_box > div.koumoku > div.midasi {
+		max-width: 20em;
 	}
 }
 
