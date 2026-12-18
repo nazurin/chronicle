@@ -256,18 +256,84 @@ if(defined param('id') && param('id')){
 			my $kansou_info = $kansou_syutoku->fetchall_hashref('sid');
 			print Kahifu::Infra::bunsyou($kansou_info->{$passthrough_id}{kansou}) if defined $kansou_info->{$passthrough_id}{kansou};
 			print "</div>";
-			my $kutikomi_query = "select id, sid, `text`, jiten, kakusu, syurui, rank, rank2
+			my $kutikomi_query = "select id, sid, `text`, jiten, kakusu, syurui, rank, rank2, `point`, `mal_pt`, `al_pt`, `bl_pt`, `hantei`, `zpoint`, `zmal_pt`, `zal_pt`, `zbl_pt`, `zhantei`, `jikansa`
 			from (
 			select id, sid, `text`, jiten, kakusu, syurui, 
 				\@rank:=if((\@rank2>4 and syurui<>7), \@rank+1, if(syurui=7, \@rank, \@rank+1)) as rank,
-				\@rank2:=if(syurui=7, 4, if(\@rank2>=4 and syurui<>7, \@rank2+1, \@rank2)) as rank2
+				\@rank2:=if(syurui=7, 4, if(\@rank2>=4 and syurui<>7, \@rank2+1, \@rank2)) as rank2,
+				null as `point`, null as `mal_pt`, null as `al_pt`, null as `bl_pt`, null as `hantei`,
+				null as `zpoint`, null as `zmal_pt`, null as `zal_pt`, null as `zbl_pt`, null as `zhantei`, null as `jikansa`
 			from kutikomi cross join (select \@rank:=0, \@rank2:=0) as _init where sid = ?
+			union
+			select id, sid, null as `text`, jiten, 0 as kakusu, 77 as syurui, 0 as rank, 0 as rank2,
+				`point`, mal_pt, al_pt, bl_pt, hantei,
+				if(row_number() over (order by jiten desc) = 1 and row_number() over (order by jiten asc) <> 1 and `jiten` - first_value(`jiten`) over (order by jiten asc) < 86400, first_value(`point`) over (order by jiten asc), lead(`point`) over (order by jiten desc)) as `zpoint`,
+				if(row_number() over (order by jiten desc) = 1 and row_number() over (order by jiten asc) <> 1 and `jiten` - first_value(`jiten`) over (order by jiten asc) < 86400, first_value(`mal_pt`) over (order by jiten asc), lead(`mal_pt`) over (order by jiten desc)) as `zmal_pt`,
+				if(row_number() over (order by jiten desc) = 1 and row_number() over (order by jiten asc) <> 1 and `jiten` - first_value(`jiten`) over (order by jiten asc) < 86400, first_value(`al_pt`) over (order by jiten asc), lead(`al_pt`) over (order by jiten desc)) as `zal_pt`,
+				if(row_number() over (order by jiten desc) = 1 and row_number() over (order by jiten asc) <> 1 and `jiten` - first_value(`jiten`) over (order by jiten asc) < 86400, first_value(`bl_pt`) over (order by jiten asc), lead(`bl_pt`) over (order by jiten desc)) as `zbl_pt`,
+				if(row_number() over (order by jiten desc) = 1 and row_number() over (order by jiten asc) <> 1 and `jiten` - first_value(`jiten`) over (order by jiten asc) < 86400, first_value(`hantei`) over (order by jiten asc), lead(`hantei`) over (order by jiten desc)) as `zhantei`,
+				if(row_number() over (order by jiten desc) = 1, 86400,`jiten` - (lead(`jiten`) over (order by jiten desc))) as `jikansa`
+			from tensuu_rireki where sid = ?
 			order by jiten desc
 			) as t
-			order by rank2 asc, jiten asc";
+			order by 
+				case when rank2 < 4 then jiten end desc,
+				case when rank2 >= 4 then rank2 end asc, jiten asc";
 			my $kutikomi_syutoku = $dbh->prepare($kutikomi_query);
-			$kutikomi_syutoku->execute($passthrough_id);
+			$kutikomi_syutoku->execute($passthrough_id, $passthrough_id);
+			sub hyouka {
+				my $hantyuu = shift;
+				my $value = shift;
+				my $zenkai = shift;
+				my $lang = shift//'ja';
+				my ($echo, $echo2, $echo3);
+				my $hanteitati = {'k' => 8, 's' => 7, 'r' => 6, 'y' => 5, 'b' => 3, 'd' => 2, 'f' => 1};
+				$echo .= Kahifu::Template::dict('HYOUKA_SUBJECT_' . uc($hantyuu));
+				$echo2 .= "<span class='type_$hantyuu${\($hantyuu eq 'hantei' ? \" hannyou grade_$value\" : '')}'>${\($hantyuu eq 'hantei' ? Kahifu::Template::dict('SAKUHIN_HANTEI_' . uc($value)) : $value)}</span>";
+				if(defined $value && defined $zenkai && (($hantyuu ne 'hantei' && $zenkai > $value) || ($hantyuu eq 'hantei' && $hanteitati->{$zenkai} > $hanteitati->{$value}))){
+					$echo3 .= Kahifu::Template::dict('HYOUKA_VERB_KOUKAKU');
+				} elsif (defined $value && defined $zenkai && (($hantyuu ne 'hantei' && $zenkai < $value) || ($hantyuu eq 'hantei' && $hanteitati->{$zenkai} < $hanteitati->{$value}))){
+					$echo3 .= Kahifu::Template::dict('HYOUKA_VERB_SYOUKAKU');
+				} elsif (!defined $value && defined $zenkai) {
+					$echo3 .= Kahifu::Template::dict('HYOUKA_VERB_SAKUJYO');
+					$echo2 = "";
+				} elsif (defined $value && !defined $zenkai && $hantyuu eq 'hantei') {
+					$echo3 .= Kahifu::Template::dict('HYOUKA_VERB_KUDASU');
+					$echo = Kahifu::Template::dict('HYOUKA_SUBJECT_HANTEI_NI');
+				}  else {
+					$echo3 .= Kahifu::Template::dict('HYOUKA_VERB_HENKOU');
+				}
+				if($lang eq 'ja'){
+					return "<span class='gyou'>" . $echo . $echo2 . $echo3 . Kahifu::Template::dict('KUTEN') . "</span>" if (defined $value && defined $zenkai && $value ne $zenkai) || ( (!defined $value && defined $zenkai) || (defined $value && !defined $zenkai) );
+				} else {
+					return "<span class='gyou'>" . $echo . $echo3 . $echo2 . Kahifu::Template::dict('KUTEN') . "</span>" if (defined $value && defined $zenkai && $value ne $zenkai) || (defined $value ^ defined $zenkai);
+				}
+			}
 			while(my $kutikomi_info = $kutikomi_syutoku->fetchrow_hashref){
+				if($kutikomi_info->{syurui} == 77 &&
+					($kutikomi_info->{jikansa} >= 86400 || !defined $kutikomi_info->{jikansa}) &&
+					(
+					(hyouka('mal', $kutikomi_info->{mal_pt}, $kutikomi_info->{zmal_pt}, $Kahifu::Junbi::lang) ne '') ||
+					(hyouka('al', $kutikomi_info->{al_pt}, $kutikomi_info->{zal_pt}, $Kahifu::Junbi::lang) ne '') || 
+					(hyouka('bl', $kutikomi_info->{bl_pt}, $kutikomi_info->{zbl_pt}, $Kahifu::Junbi::lang) ne '') ||
+					(hyouka('point', $kutikomi_info->{point}, $kutikomi_info->{zpoint}, $Kahifu::Junbi::lang) ne '') ||
+					(hyouka('hantei', $kutikomi_info->{hantei}, $kutikomi_info->{zhantei}, $Kahifu::Junbi::lang) ne '')
+					)
+				){
+					print "<div class='kutikomi type_$kutikomi_info->{syurui} lang_${Kahifu::Junbi::lang}'>";
+						print "<div class='header'>";
+						print "<span class='syurui'>", Kahifu::Template::dict('KUTIKOMI_TYPE_'.$kutikomi_info->{syurui}), "</span>";
+						print "<span class='body'>";
+							print hyouka('mal', $kutikomi_info->{mal_pt}, $kutikomi_info->{zmal_pt}, $Kahifu::Junbi::lang);
+							print hyouka('al', $kutikomi_info->{al_pt}, $kutikomi_info->{zal_pt}, $Kahifu::Junbi::lang);
+							print hyouka('bl', $kutikomi_info->{bl_pt}, $kutikomi_info->{zbl_pt}, $Kahifu::Junbi::lang);
+							print hyouka('point', $kutikomi_info->{point}, $kutikomi_info->{zpoint}, $Kahifu::Junbi::lang);
+							print hyouka('hantei', $kutikomi_info->{hantei}, $kutikomi_info->{zhantei}, $Kahifu::Junbi::lang);
+						print "</span>";
+						print "<span class='title'>", date($kutikomi_info->{jiten}, 8), "</span>";
+						print "</div>";
+					print "</div>";
+				} elsif ($kutikomi_info->{syurui} != 77) {
 				print "<div class='kutikomi type_$kutikomi_info->{syurui} lang_${Kahifu::Junbi::lang}${\( sub { return ' hankakusi' if defined $kutikomi_info->{kakusu} && $kutikomi_info->{kakusu}==1 }->() )}'>";
 				print "<div class='header'><span class='syurui'>", Kahifu::Template::dict('KUTIKOMI_TYPE_'.$kutikomi_info->{syurui}), "</span>";
 				print "<span class='title'>";
@@ -280,6 +346,7 @@ if(defined param('id') && param('id')){
 				print "<div class='naiyou'>${\($kutikomi_info->{syurui} == 7 ? Kahifu::Infra::rupo($kutikomi_info->{text}, $Kahifu::Junbi::langa) : Kahifu::Infra::bunsyou($kutikomi_info->{text}))}</div>";
 				print "<form method='post' id='sakunai_kansou_$kutikomi_info->{id}' action='sakunai.pl'><input type='hidden' name='kutikomi_id' value='$kutikomi_info->{id}'><input type='hidden' name='jiten' value='$kutikomi_info->{jiten}'><div data-kakejiku='kutikomi_hensyuu_$kutikomi_info->{id}'><div class='syurui'><input type='radio' id='kutikomi_syurui1_$kutikomi_info->{id}' name='syurui' value='1' ${\( sub { return 'checked=checked' if defined $kutikomi_info->{syurui} && $kutikomi_info->{syurui}==1 }->() )}><label for='kutikomi_syurui1_$kutikomi_info->{id}'><span>${\(Kahifu::Template::dict('KUTIKOMI_TYPE_1'))}</span></label><input type='radio' id='kutikomi_syurui2_$kutikomi_info->{id}' name='syurui' value='2' ${\( sub { return 'checked=checked' if defined $kutikomi_info->{syurui} && $kutikomi_info->{syurui}==2 }->() )}><label for='kutikomi_syurui2_$kutikomi_info->{id}'><span>${\(Kahifu::Template::dict('KUTIKOMI_TYPE_2'))}</span></label><input type='radio' id='kutikomi_syurui3_$kutikomi_info->{id}' name='syurui' value='3' ${\( sub { return 'checked=checked' if defined $kutikomi_info->{syurui} && $kutikomi_info->{syurui}==3 }->() )}><label for='kutikomi_syurui3_$kutikomi_info->{id}'><span>${\(Kahifu::Template::dict('KUTIKOMI_TYPE_3'))}</span></label><input type='radio' id='kutikomi_syurui4_$kutikomi_info->{id}' name='syurui' value='4' ${\( sub { return 'checked=checked' if defined $kutikomi_info->{syurui} && $kutikomi_info->{syurui}==4 }->() )}><label for='kutikomi_syurui4_$kutikomi_info->{id}'><span>${\(Kahifu::Template::dict('KUTIKOMI_TYPE_4'))}</span></label><input type='radio' id='kutikomi_syurui5_$kutikomi_info->{id}' name='syurui' value='5' ${\( sub { return 'checked=checked' if defined $kutikomi_info->{syurui} && $kutikomi_info->{syurui}==5 }->() )}><label for='kutikomi_syurui5_$kutikomi_info->{id}'><span>${\(Kahifu::Template::dict('KUTIKOMI_TYPE_5'))}</span></label><input type='radio' id='kutikomi_syurui7_$kutikomi_info->{id}' name='syurui' value='7' ${\( sub { return 'checked=checked' if defined $kutikomi_info->{syurui} && $kutikomi_info->{syurui}==7 }->() )}><label for='kutikomi_syurui7_$kutikomi_info->{id}'><span>${\(Kahifu::Template::dict('KUTIKOMI_TYPE_7'))}</span></label><input type='radio' id='kutikomi_syurui6_$kutikomi_info->{id}' name='syurui' value='6' ${\( sub { return 'checked=checked' if defined $kutikomi_info->{syurui} && $kutikomi_info->{syurui}==6 }->() )}><label for='kutikomi_syurui6_$kutikomi_info->{id}'><span>${\(Kahifu::Template::dict('KUTIKOMI_TYPE_6'))}</span></label></div><textarea name='kutikomi' form='sakunai_kansou_$kutikomi_info->{id}'>", $kutikomi_info->{text}, "</textarea><input name='kutikomi_hensyuu' type='submit' value='${\(Kahifu::Template::dict('SOUSIN'))}'></div><div data-kakejiku='kutikomi_sakujyo'>${\(Kahifu::Template::dict('SAKUJYO_TYUUI'))}</div></form>";
 				print "</div>";
+				}
 			}
 			print "<div data-kakejiku='kansou_long' class='kakejiku'><span>${\(Kahifu::Template::dict('KANSOU_HENSYUU_DESC'))}<span class='sinsyuku'>＋</span></span></div>" if Kahifu::Template::tenmei;
 			print "<form method='post' id='sakunai_kansou' action='sakunai.pl'><input type='hidden' name='reference' value='${passthrough_id}'><div data-kakejiku='kansou_long'><textarea name='text' form='sakunai_kansou'>", $kansou_info->{$passthrough_id}{kansou}//'', "</textarea><input name='kansou_sousin' type='submit' value='${\(Kahifu::Template::dict('SOUSIN'))}'></div></form>";
