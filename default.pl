@@ -306,7 +306,7 @@ if(defined param('id') && param('id')){
 				if($lang eq 'ja'){
 					return "<span class='gyou'>" . $echo . $echo2 . $echo3 . Kahifu::Template::dict('KUTEN') . "</span>" if (defined $value && defined $zenkai && $value ne $zenkai) || ( (!defined $value && defined $zenkai) || (defined $value && !defined $zenkai) );
 				} else {
-					return "<span class='gyou'>" . $echo . $echo3 . $echo2 . Kahifu::Template::dict('KUTEN') . "</span>" if (defined $value && defined $zenkai && $value ne $zenkai) || (defined $value ^ defined $zenkai);
+					return "<span class='gyou'>" . $echo . $echo3 . $echo2 . Kahifu::Template::dict('KUTEN') . "</span>" if (defined $value && defined $zenkai && $value ne $zenkai) || ( (!defined $value && defined $zenkai) || (defined $value && !defined $zenkai) );
 				}
 			}
 			while(my $kutikomi_info = $kutikomi_syutoku->fetchrow_hashref){
