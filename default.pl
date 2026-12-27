@@ -289,7 +289,7 @@ if(defined param('id') && param('id')){
 				my ($echo, $echo2, $echo3);
 				my $hanteitati = {'k' => 8, 's' => 7, 'r' => 6, 'y' => 5, 'b' => 3, 'd' => 2, 'f' => 1};
 				$echo .= Kahifu::Template::dict('HYOUKA_SUBJECT_' . uc($hantyuu));
-				$echo2 .= "<span class='type_$hantyuu${\($hantyuu eq 'hantei' ? \" hannyou grade_$value\" : '')}'>${\($hantyuu eq 'hantei' ? Kahifu::Template::dict('SAKUHIN_HANTEI_' . uc($value)) : $value)}</span>";
+				$echo2 .= "<span class='type_$hantyuu${\($hantyuu eq 'hantei' ? \" hannyou grade_$value\" : '')}'>${\($hantyuu eq 'hantei' && defined $value ? Kahifu::Template::dict('SAKUHIN_HANTEI_' . uc($value)) : (defined $value ? $value : ''))}</span>";
 				if(defined $value && defined $zenkai && (($hantyuu ne 'hantei' && $zenkai > $value) || ($hantyuu eq 'hantei' && $hanteitati->{$zenkai} > $hanteitati->{$value}))){
 					$echo3 .= Kahifu::Template::dict('HYOUKA_VERB_KOUKAKU');
 				} elsif (defined $value && defined $zenkai && (($hantyuu ne 'hantei' && $zenkai < $value) || ($hantyuu eq 'hantei' && $hanteitati->{$zenkai} < $hanteitati->{$value}))){
@@ -1307,7 +1307,7 @@ if($paginate == 1){
 				print "</div>";
 				# 履歴を初期化する Initialize "rireki"
 				print "<div id='a_$v->{id}' class='activity'>";
-				print "<div class='rireki_kakera'><div class='rirekinai_jyoukyou'><div class='jyoukyou'><span class='jyoukyou_type_1'>${\(Kahifu::Template::dict('HAJIMARI_JYOU'))}</span></div></div><div class='rirekinai_hiduke${\( sub { return ' mikakutei\'><span class=\'mikakutei_kome\'>※</span><span class=\'' if $v->{mikakutei}==1 }->() )}'>", date($v->{hajimari}, $v->{mikakutei}, $sanjyuujikan_seido),"</span></div></div>";
+				print "<div class='rireki_kakera'><div class='rirekinai_jyoukyou'><div class='jyoukyou'><span class='jyoukyou_type_1'>${\(Kahifu::Template::dict('HAJIMARI_JYOU'))}</span></div></div><div title='", date_split($v->{hajimari}, 8, $sanjyuujikan_seido),"' class='rirekinai_hiduke${\( sub { return ' mikakutei\'><span class=\'mikakutei_kome\'>※</span><span class=\'' if $v->{mikakutei}==1 }->() )}'>", date($v->{hajimari}, $v->{mikakutei}, $sanjyuujikan_seido),"</span></div></div>";
 				my $kansyou_kaisuu = 0;
 				foreach(@r){
 					if ($_->[1] == $v->{id}){
