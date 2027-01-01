@@ -3483,10 +3483,63 @@ div.hondana > div.dann > div.syoseki > div.hid > span {
 }
 
 /* 統計ページ用 */
+div.toukei.commander > div.hidari {
+	width: 100%;
+}
+
 div.midasi.bumon {
 	border: 2px ridge white;
 	padding: 0 0.25em;
 	font-weight: bold;
+}
+
+div.naiyou.bumon {
+	display: flex;
+	flex-direction: column-reverse;
+}
+
+div.naiyou.bumon > div.keisan {
+  border-left: 2px white ridge;
+  border-right: 2px white ridge;
+  display: flex;
+}
+
+div.naiyou.bumon > div.keisan > div.migi {
+	flex-grow: 1;
+}
+
+div.naiyou.bumon > div.keisan > div.hidari {
+	background-color: floralwhite;
+}
+
+div.naiyou.bumon > div.keisan > div.hidari > div:nth-child(1) {
+	display: block;
+}
+
+div.naiyou.bumon > div.keisan > div.hidari > div:nth-child(2) {
+	display: block;
+	flex-grow: 1;
+	text-align: center;
+}
+
+div.naiyou.bumon > div.keisan > div.hidari > div:nth-child(2) > span:nth-child(1) {
+	flex-basis: 100%;
+	flex-grow: 1;
+	font-size: 2em;
+	color: goldenrod;
+}
+
+div.naiyou.bumon > div.keisan > div.hidari > div:nth-child(2) > span:nth-child(2) {
+	color: gray;
+}
+
+div.naiyou.bumon > div.keisan > div.migi > div > div.jyoukyou > span.total {
+	padding: 0.25em;
+}
+
+div.naiyou.bumon > div.keisan > div.migi > div > div.jyoukyou > span.gatu {
+	padding: 0.25em;
+	color: lightgray;
 }
 
 div.kotosi {

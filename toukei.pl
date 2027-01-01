@@ -8,6 +8,8 @@ use CGI ":standard";
 use CGI::Carp qw(warningsToBrowser fatalsToBrowser);
 use lib qw(/var/www/html/heart/mod);
 use Data::Dump qw(dump);
+use POSIX;
+use Scalar::Util qw(looks_like_number);
 
 use Kahifu::Junbi;
 use Kahifu::Template qw{dict};
@@ -25,6 +27,12 @@ print "<link rel=\"stylesheet\" href=\"/chronicle/style/keitai.css\" />" if Kahi
 print Kahifu::Template::html_saki("${\(Kahifu::Template::dict('HYOUKA_TITLE'))}<span>${\(Kahifu::Template::dict('EIGOYOU_KUUHAKU'))}${\(Kahifu::Template::dict('HYOUKA_SUBTITLE'))}</span>", undef, "Hyouka", 0);
 
 my $dbh = Kahifu::Setuzoku::sql('kangeiroku');
+my %cookie = CGI::Cookie->fetch;
+my $query = CGI->new;
+my %url_get = $query->Vars();
+
+our $config = config_syutoku();
+our $sanjyuujikan_seido = (defined $cookie{jikansei}) ? $cookie{jikansei}->value : $config->{sanjyuujikan_seido}; # 0 = 24h, 1 = 30h #あとは条件をもっと厳しくする
 
 # html>enter
 
@@ -37,13 +45,28 @@ while(my $v = $jyoukyou_list->fetchrow_hashref){
     $jyoukyou_class{$v->{jyoukyou}} = $v->{class};
 }
 
+my $birth_year = 1986;
+my $param_year = ref(param('year')) ne 'ARRAY' ? param('year') : undef;
+my $kotosi = date_split(time(), 0, $sanjyuujikan_seido);
+my $tosi = defined $param_year && $param_year > $birth_year ? $param_year : $kotosi;
+
+print "<div class='toukei commander'>";
+    print "<div class='hidari'>";
+        print "<div class='navi'>";
+			print "<a href='${\(url_get_tuke(\%url_get, 'year', ${\($tosi-1)}))}'>←</a>" if $tosi > $birth_year;
+            print "<span>$tosi${\(Kahifu::Template::dict('SUFFIX_TOSI'))}</span>";
+			print "<a class='migi' href='${\(url_get_tuke(\%url_get, 'year', ${\($tosi+1)}))}'>→</a>" if $tosi + 1 <= $kotosi;
+        print "</div>";
+    print "</div>";
+print "</div>";
+
 print "<div class='midasi bumon hantyuu_bungakukei'>";
     print "<span>文学部門</span>";
 print "</div>";
 my $book_query = "select *, reki.jyoukyou as reki_jyou from sakuhin saku inner join rireki reki on saku.id = reki.sid where jiten >= ? and jiten < ? and reki.jyoukyou <> '飛' and hantyuu in (6,7,16,24,68,67,103,11,25,26,18,13) order by field(reki_jyou, '終', '中', '積', '落'), jiten desc";
 my $book_syutoku = $dbh->prepare($book_query);
-$book_syutoku->execute(date_split(2026, 100, 1, 0), date_split(2027, 100, 1, 0));
-my (@kamiari, $book, @junban);
+$book_syutoku->execute(date_split($tosi, 100, $sanjyuujikan_seido, 0), date_split($tosi+1, 100, $sanjyuujikan_seido, 0));
+my (@kamiari, $book, $book_keisan, @junban);
 sub saigo {
     my $id = shift;
     my $junban = shift;
@@ -82,6 +105,7 @@ my %jyou_num_junban = map +($jyou_junban[$_] => $_), 0 .. $#jyou_junban;
 
 my $tuki_iro = [[202, 100, 43], [198, 100, 48], [137, 100, 37], [318, 100, 38], [327, 100, 50], [44, 100, 50], [207, 100, 38], [0, 100, 50], [0, 0, 100], [147, 100, 34], [317, 100, 39], [0, 100, 50]];
 my $tuki_haikei = [[208, 100, 97], [333, 100, 95], [320, 52, 80], [254, 39, 85], [119, 43, 79], [184, 100, 42], [200, 96, 90], [196, 96, 65], [138, 100, 38], [0, 0, 100], [196, 96, 65], [210, 100, 35]];
+print "<div class='naiyou bumon'>";
 print "<div class='kotosi'>";
 my ($last_jyoukyou, $last_month);
 for my $i (0 .. scalar @$book - 1){
@@ -100,11 +124,32 @@ for my $i (0 .. scalar @$book - 1){
             print "<span class='sakka'>$book->[$i][4]</span>" if defined $book->[$i][4];
             print "</div>";
         }
+        $book_keisan->{total}{ "${\(date_split($book->[$i][1], 1, 1))}" } = defined $book_keisan->{total}{ "${\(date_split($book->[$i][1], 1, 1))}" } ? $book_keisan->{total}{ "${\(date_split($book->[$i][1], 1, 1))}" } + 1 : 1;
+        $book_keisan->{$jyoukyou_type{$book->[$i][5]}}{ "${\(date_split($book->[$i][1], 1, 1))}" } = defined $book_keisan->{$jyoukyou_type{$book->[$i][5]}}{ "${\(date_split($book->[$i][1], 1, 1))}" } ? $book_keisan->{$jyoukyou_type{$book->[$i][5]}}{ "${\(date_split($book->[$i][1], 1, 1))}" } + 1 : 1;
+        $book_keisan->{$jyoukyou_type{$book->[$i][5]}}{total} = defined $book_keisan->{$jyoukyou_type{$book->[$i][5]}}{total} ? $book_keisan->{$jyoukyou_type{$book->[$i][5]}}{total} + 1 : 1;
+        $book_keisan->{total}{total} = defined $book_keisan->{total}{total} ? $book_keisan->{total}{total} + 1 : 1;
     print "</div>";
     $last_jyoukyou = $book->[$i][5];
     $last_month = date_split($book->[$i][1], 1, 1);
 }
 print "</div>";
+print "<div class='keisan'>";
+    print "<div class='hidari'>";
+        print "<div>今年</div>";
+        print "<div><span>${\(defined $book_keisan->{total}{total} ? $book_keisan->{total}{total} : 0 )}</span><span>冊</span></div>";
+    print "</div>";
+    print "<div class='migi'>";
+        for my $j (2 .. 5){
+            print "<div class='jyoukyou_type_$j'><div class='jyoukyou'><span class='jyoukyou_type_alt_$j'>${\(Kahifu::Template::dict('HYOUKA_JYOUKYOU_' . $j))}</span>";
+            print "<span class='total jyoukyou_type_alt_$j'>${\(defined $book_keisan->{$j}{total} ? $book_keisan->{$j}{total} : 0)}</span>";
+            for my $i (1 .. 12){
+                print "<span class='gatu'>${\(defined $book_keisan->{$j}{$i} ? $book_keisan->{$j}{$i} : 0)}</span>";
+            }
+            print "</div></div>";
+        }
+    print "</div>";
+print "</div>"; 
+print "</div>"; #naiyou
 
 print "<div class='midasi bumon'>";
     print "<span>ドラマ部門</span>";
@@ -126,11 +171,13 @@ print "<div class='bumon drama'>";
     print "<div class='midasi syurui'>";
         print "<span>連続ドラマ</span>";
     print "</div>";
+    my $retu_count = Kahifu::Infra::mobile() ? 5 : 10;
     print "<div class='chart'>";
-        for my $x (0 .. 7){
-            my $nendai_hajimari = 1950 + ($x * 10);
-            my $nendai_owari = 1950 + ($x * 10) + 9;
-            print "<div class='nendai90s'>90年代</div>";
+        my $z = ceil(($kotosi - 1950) / $retu_count) - 1;
+        for my $x (0 .. $z){
+            my $nendai_hajimari = 1950 + ($x * $retu_count);
+            my $nendai_owari = 1950 + ($x * $retu_count) + $retu_count - 1;
+            print "<div class='nendai${\($x > 4 ? $x * $retu_count + 1950 : 50 + ($x * $retu_count))}s'>${\($x > 4 ? $x * $retu_count + 1950 : 50 + ($x * $retu_count))}年代</div>" if (50 + ($x * $retu_count)) % 10 == 0;
             print "<div class='tosi_mekuri'>";
             print "<div class='tosi_midasi'></div>";
             my $jyou = ['tyuu', 'otosi', 'tumi', 'owari'];
